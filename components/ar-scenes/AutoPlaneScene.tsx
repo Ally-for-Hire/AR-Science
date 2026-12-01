@@ -1,4 +1,4 @@
-import { createContext, useContext, useState } from "react";
+import { createContext, useContext, useRef, useState } from "react";
 import { StyleSheet } from "react-native";
 import {
   ViroARScene,
@@ -7,6 +7,7 @@ import {
   Viro3DObject,
   ViroAmbientLight,
   ViroAnchor,
+  ViroClickStateTypes,
 } from "@reactvision/react-viro";
 import { SceneProps, Viro3DPoint } from "./types";
 
@@ -32,19 +33,63 @@ export const ResetContext = createContext(0);
 // Which model to show (provided by app/ar.tsx)
 export const ModelContext = createContext<ModelName>("robot");
 
+type PlacedModelProps = {
+  modelName: ModelName;
+  surfacePoint: Viro3DPoint;
+};
+
+// Its own component so that Reset and Swap, which give it a new key, also clear its turns
+const PlacedModel = ({ modelName, surfacePoint }: PlacedModelProps) => {
+  const model = MODELS[modelName];
+  const [turns, setTurns] = useState(0);
+  // Letting go after a drag also counts as a click, so remember whether the finger moved the model
+  const dragged = useRef(false);
+
+  const onClickState = (state: ViroClickStateTypes) => {
+    if (state === ViroClickStateTypes.CLICK_DOWN) {
+      dragged.current = false;
+    }
+  };
+
+  const onDrag = () => {
+    dragged.current = true;
+  };
+
+  const onClick = () => {
+    if (!dragged.current) {
+      setTurns(turns + 1);
+    }
+  };
+
+  return (
+    <Viro3DObject
+      source={model.source}
+      position={[0, 0, 0]}
+      scale={model.scale}
+      rotation={[0, model.rotation[1] + turns * 90, 0]}
+      type="GLB"
+      dragType="FixedToPlane"
+      // planePoint is in world space, so it has to be a point on the real surface
+      dragPlane={{
+        planePoint: surfacePoint,
+        planeNormal: [0, 1, 0],
+        maxDistance: 3,
+      }}
+      onClickState={onClickState}
+      onDrag={onDrag}
+      onClick={onClick}
+    />
+  );
+};
+
 const AutoPlaneScene = (_props: SceneProps = {}) => {
   const resetCount = useContext(ResetContext);
   const modelName = useContext(ModelContext);
-  const model = MODELS[modelName];
   // World position of the detected surface; null until one is found
   const [surfacePoint, setSurfacePoint] = useState<Viro3DPoint | null>(null);
 
   const onPlaneDetected = (anchor: ViroAnchor) => {
     setSurfacePoint(anchor.position);
-  };
-
-  const onDrag = (dragToPos: Viro3DPoint) => {
-    console.log("Model dragged to position:", dragToPos);
   };
 
   return (
@@ -69,22 +114,11 @@ const AutoPlaneScene = (_props: SceneProps = {}) => {
         onAnchorFound={onPlaneDetected}
       >
         {surfacePoint && (
-          // A new key makes React rebuild the model, which puts it back at the center of the surface
-          <Viro3DObject
+          // A new key makes React rebuild the model, which puts it back at the center facing its starting way
+          <PlacedModel
             key={`${modelName}-${resetCount}`}
-            source={model.source}
-            position={[0, 0, 0]}
-            scale={model.scale}
-            rotation={model.rotation}
-            type="GLB"
-            dragType="FixedToPlane"
-            // planePoint is in world space, so it has to be a point on the real surface
-            dragPlane={{
-              planePoint: surfacePoint,
-              planeNormal: [0, 1, 0],
-              maxDistance: 3,
-            }}
-            onDrag={onDrag}
+            modelName={modelName}
+            surfacePoint={surfacePoint}
           />
         )}
       </ViroARPlane>
