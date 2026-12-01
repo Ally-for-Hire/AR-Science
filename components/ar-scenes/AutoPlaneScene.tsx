@@ -8,6 +8,7 @@ import {
   ViroAmbientLight,
   ViroAnchor,
   ViroClickStateTypes,
+  ViroPinchStateTypes,
 } from "@reactvision/react-viro";
 import { SceneProps, Viro3DPoint } from "./types";
 
@@ -27,6 +28,10 @@ const MODELS = {
 
 export type ModelName = keyof typeof MODELS;
 
+// Pinch limits, as multiples of the model's normal size, so it never gets too small to grab
+const MIN_ZOOM = 0.5;
+const MAX_ZOOM = 3;
+
 // Goes up by one each time Reset is tapped (provided by app/ar.tsx)
 export const ResetContext = createContext(0);
 
@@ -38,25 +43,38 @@ type PlacedModelProps = {
   surfacePoint: Viro3DPoint;
 };
 
-// Its own component so that Reset and Swap, which give it a new key, also clear its turns
+// Its own component so that Reset and Swap, which give it a new key, also clear its turns and zoom
 const PlacedModel = ({ modelName, surfacePoint }: PlacedModelProps) => {
   const model = MODELS[modelName];
   const [turns, setTurns] = useState(0);
-  // Letting go after a drag also counts as a click, so remember whether the finger moved the model
-  const dragged = useRef(false);
+  const [zoom, setZoom] = useState(1);
+  // Letting go after a drag or pinch also counts as a click, so remember whether one happened
+  const wasGesture = useRef(false);
+  // Viro measures each pinch from where it started, so keep the zoom from that moment
+  const zoomAtPinchStart = useRef(1);
 
   const onClickState = (state: ViroClickStateTypes) => {
     if (state === ViroClickStateTypes.CLICK_DOWN) {
-      dragged.current = false;
+      wasGesture.current = false;
     }
   };
 
   const onDrag = () => {
-    dragged.current = true;
+    wasGesture.current = true;
+  };
+
+  const onPinch = (state: ViroPinchStateTypes, scaleFactor: number) => {
+    wasGesture.current = true;
+    if (state === ViroPinchStateTypes.PINCH_START) {
+      zoomAtPinchStart.current = zoom;
+      return;
+    }
+    const newZoom = zoomAtPinchStart.current * scaleFactor;
+    setZoom(Math.min(MAX_ZOOM, Math.max(MIN_ZOOM, newZoom)));
   };
 
   const onClick = () => {
-    if (!dragged.current) {
+    if (!wasGesture.current) {
       setTurns(turns + 1);
     }
   };
@@ -65,7 +83,7 @@ const PlacedModel = ({ modelName, surfacePoint }: PlacedModelProps) => {
     <Viro3DObject
       source={model.source}
       position={[0, 0, 0]}
-      scale={model.scale}
+      scale={[model.scale[0] * zoom, model.scale[1] * zoom, model.scale[2] * zoom]}
       rotation={[0, model.rotation[1] + turns * 90, 0]}
       type="GLB"
       dragType="FixedToPlane"
@@ -77,6 +95,7 @@ const PlacedModel = ({ modelName, surfacePoint }: PlacedModelProps) => {
       }}
       onClickState={onClickState}
       onDrag={onDrag}
+      onPinch={onPinch}
       onClick={onClick}
     />
   );
