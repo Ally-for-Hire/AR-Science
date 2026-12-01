@@ -17,3 +17,7 @@ out against any room.
 Check on a phone (not tested on a device yet): the outline needs Viro to apply override materials to
 every mesh in a GLB. Viro's iOS code does this; on Android, if the model flickers or looks doubled,
 turn off **Wireframe look** and tell the team.
+
+Preview mockups of the look (drawn from the code's layout and sizes, not phone screenshots):
+[overview](docs/previews/app-overview.png), [menu](docs/previews/app-0-menu.png),
+[looking for a surface](docs/previews/app-1-looking.png), [model placed](docs/previews/app-2-dog-placed.png).
