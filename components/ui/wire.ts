@@ -37,10 +37,16 @@ export const wire = StyleSheet.create({
   buttonPressed: {
     backgroundColor: "rgba(64, 230, 255, 0.25)",
   },
+  buttonDisabled: {
+    borderColor: WIRE.muted,
+  },
   buttonText: {
     fontSize: 16,
     fontWeight: "600",
     color: WIRE.text,
+  },
+  buttonTextDisabled: {
+    color: WIRE.muted,
   },
   title: {
     fontSize: 36,

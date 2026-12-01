@@ -29,6 +29,9 @@ const hull = (r: number, g: number, b: number) => ({
 ViroMaterials.createMaterials({
   wireHalo: hull(0, 0, 0),
   wireLine: hull(0.25, 0.9, 1.0), // WIRE.accent #40E6FF
+  // The flat ring that shows where "Place here" will put the model: black under, bright on top
+  ringHalo: { lightingModel: "Constant", diffuseColor: "#000000" },
+  ringLine: { lightingModel: "Constant", diffuseColor: "#40E6FF" },
 });
 
 /**
