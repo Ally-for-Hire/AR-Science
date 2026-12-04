@@ -5,6 +5,9 @@ interface SettingsContextType {
   setOcclusionEnabled: (enabled: boolean) => void;
   occlusionSupported: boolean | null;
   setOcclusionSupported: (supported: boolean) => void;
+  // Wireframe look for AR models: dark body, black halo, bright outline (on by default)
+  wireframeEnabled: boolean;
+  setWireframeEnabled: (enabled: boolean) => void;
 }
 
 const SettingsContext = createContext<SettingsContextType | undefined>(undefined);
@@ -14,6 +17,7 @@ export function SettingsProvider({ children }: { children: ReactNode }) {
   const [occlusionSupported, setOcclusionSupported] = useState<boolean | null>(
     null
   );
+  const [wireframeEnabled, setWireframeEnabled] = useState(true);
 
   return (
     <SettingsContext.Provider
@@ -22,6 +26,8 @@ export function SettingsProvider({ children }: { children: ReactNode }) {
         setOcclusionEnabled,
         occlusionSupported,
         setOcclusionSupported,
+        wireframeEnabled,
+        setWireframeEnabled,
       }}
     >
       {children}

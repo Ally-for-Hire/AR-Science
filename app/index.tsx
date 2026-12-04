@@ -1,17 +1,18 @@
-import { Pressable, StyleSheet, Text, View } from "react-native";
+import { StyleSheet, Text, View } from "react-native";
 import { useRouter } from "expo-router";
+import WireButton from "@/components/ui/WireButton";
+import { WIRE, wire } from "@/components/ui/wire";
 
 export default function Menu() {
   const router = useRouter();
 
   return (
     <View style={styles.container}>
-      <Text style={styles.title}>AR Science</Text>
+      <Text style={wire.title}>AR Science</Text>
       <Text style={styles.subtitle}>Explore science in 3D</Text>
 
-      <Pressable style={styles.button} onPress={() => router.push("/ar")}>
-        <Text style={styles.buttonText}>Start AR</Text>
-      </Pressable>
+      <WireButton label="Start AR" onPress={() => router.push("/ar")} style={styles.button} />
+      <WireButton label="Settings" onPress={() => router.push("/settings")} style={styles.button} />
     </View>
   );
 }
@@ -21,29 +22,17 @@ const styles = StyleSheet.create({
     flex: 1,
     alignItems: "center",
     justifyContent: "center",
-    backgroundColor: "#111827",
+    backgroundColor: WIRE.screen,
     padding: 24,
-  },
-  title: {
-    fontSize: 36,
-    fontWeight: "700",
-    color: "#ffffff",
   },
   subtitle: {
     fontSize: 16,
-    color: "#9ca3af",
+    color: WIRE.textDim,
     marginTop: 8,
     marginBottom: 48,
   },
   button: {
-    backgroundColor: "#2563eb",
-    paddingVertical: 16,
-    paddingHorizontal: 48,
-    borderRadius: 12,
-  },
-  buttonText: {
-    fontSize: 18,
-    fontWeight: "600",
-    color: "#ffffff",
+    width: 240,
+    marginBottom: 16,
   },
 });

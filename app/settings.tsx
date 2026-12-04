@@ -3,8 +3,13 @@ import { StatusBar } from "expo-status-bar";
 import { useSettings } from "@/contexts/SettingsContext";
 
 export default function Settings() {
-  const { occlusionEnabled, setOcclusionEnabled, occlusionSupported } =
-    useSettings();
+  const {
+    occlusionEnabled,
+    setOcclusionEnabled,
+    occlusionSupported,
+    wireframeEnabled,
+    setWireframeEnabled,
+  } = useSettings();
 
   const occlusionUnsupported = occlusionSupported === false;
 
@@ -28,6 +33,14 @@ export default function Settings() {
             }
           >
             Occlusion
+          </ListItem>
+          <ListItem
+            supportingText="Dark model with a black halo and bright outline, so it stands out from the room"
+            trailing={
+              <Switch value={wireframeEnabled} onValueChange={setWireframeEnabled} />
+            }
+          >
+            Wireframe look
           </ListItem>
         </List>
       </Host>
